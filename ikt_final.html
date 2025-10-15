@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Жергілікті желі және трафик талдау — бір файл</title>
+  <style>
+    :root{
+      --bg:#071023;--card:#0b1220;--accent:#4fd1c5;--muted:#94a3b8;--text:#e6eef6;--glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,system-ui; background:linear-gradient(180deg,#051028 0%, #071826 100%); color:var(--text);-webkit-font-smoothing:antialiased}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    header h1{font-size:18px;margin:0}
+    nav a{color:var(--muted);text-decoration:none;margin:0 8px;padding:6px 8px;border-radius:8px}
+    nav a:hover, nav a.active{color:var(--text);background:var(--glass)}
+    .hero{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:center;padding:28px 0}
+    .hero h2{margin:0 0 8px;font-size:26px}
+    .btn{display:inline-block;padding:10px 14px;background:var(--accent);color:#022;border-radius:10px;text-decoration:none;font-weight:600}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .section{background:rgba(255,255,255,0.02);padding:18px;border-radius:10px;margin-top:16px;border:1px solid rgba(255,255,255,0.02)}
+    pre.code{background:#051022;padding:12px;border-radius:8px;overflow:auto;border:1px solid rgba(255,255,255,0.03);font-size:13px}
+    footer{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+    figure.thumb{background:var(--card);padding:10px;border-radius:8px;text-align:center;cursor:pointer}
+    figure.thumb svg{width:100%;height:140px;border-radius:6px;display:block}
+    figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+    /* Lightbox */
+    #lightbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);z-index:60;flex-direction:column;padding:20px}
+    #lb-container{max-width:92%;max-height:86%;display:flex;flex-direction:column;align-items:center;gap:12px}
+    #lb-container svg, #lb-container img{max-width:100%;max-height:76vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .lb-close{position:absolute;right:20px;top:20px;font-size:26px;background:transparent;border:2px solid rgba(255,255,255,0.06);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
+    .warning{background:linear-gradient(90deg,#2b2f3a,#15202b);padding:12px;border-radius:8px;margin-top:12px;color:#ffd6a5}
+    @media (max-width:880px){.hero{grid-template-columns:1fr;text-align:center}.hero > .hero-image{order:-1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Жергілікті желі & трафик талдау</h1>
+      <nav>
+        <a href="#home" class="active">Басты</a>
+        <a href="#setup">Желіні орнату</a>
+        <a href="#ip">IP-адрестеу</a>
+        <a href="#sniff">Снифферлер</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#contact">Байланыс</a>
+      </nav>
+    </header>
+
+    <main id="home" class="hero">
+      <div class="hero-text">
+        <h2>Қарапайым жергілікті желіні қалай құруға болады</h2>
+        <p>Осы бет оқулық ретінде: желіні орнату, IP-адрестеу және желілік трафикті талдау (Wireshark/tcpdump). Барлығы оқу мақсатында — рұқсатсыз трафикті ұстап-талдауға болмайды.</p>
+        <a class="btn" href="#setup">Бастау</a>
+        <div class="card-grid">
+          <div class="card"><h3>Желіні орнату</h3><p>Маршрутизатор, свитч, кабельдер, DHCP / статикалық конфигурация.</p></div>
+          <div class="card"><h3>IP-адрестеу</h3><p>IPv4, желі маскасы, шлюз және DHCP мысалдары.</p></div>
+          <div class="card"><h3>Трафик талдау</h3><p>Wireshark пен tcpdump қолдану, фильтрлер және этика.</p></div>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <!-- Қарапайым inline SVG диаграмма -->
+        <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Желінің диаграммасы">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#0ff3d0"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient>
+            <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000"/></filter>
+          </defs>
+          <rect x="8" y="8" width="384" height="244" rx="12" fill="#071426"/>
+          <!-- router -->
+          <g transform="translate(40,40)" fill="#0b1220">
+            <rect x="0" y="0" width="80" height="48" rx="8" fill="#071a2a" stroke="url(#g1)" stroke-width="1"/>
+            <text x="40" y="29" fill="#9be7da" font-size="12" font-family="sans-serif" text-anchor="middle">Router</text>
+          </g>
+          <!-- switch -->
+          <g transform="translate(160,40)">
+            <rect x="0" y="0" width="120" height="48" rx="8" fill="#071a2a" stroke="url(#g1)" stroke-width="1"/>
+            <text x="60" y="29" fill="#9be7da" font-size="12" font-family="sans-serif" text-anchor="middle">Switch</text>
+          </g>
+          <!-- clients -->
+          <g fill="#083045" stroke="#0ff3d0" stroke-opacity="0.12">
+            <rect x="60" y="140" width="84" height="56" rx="8" />
+            <text x="102" y="175" fill="#bfeee6" font-size="12" font-family="sans-serif" text-anchor="middle">PC-1</text>
+
+            <rect x="180" y="140" width="84" height="56" rx="8" />
+            <text x="222" y="175" fill="#bfeee6" font-size="12" font-family="sans-serif" text-anchor="middle">Laptop</text>
+
+            <rect x="300" y="140" width="84" height="56" rx="8" />
+            <text x="342" y="175" fill="#bfeee6" font-size="12" font-family="sans-serif" text-anchor="middle">Server</text>
+          </g>
+
+          <!-- lines -->
+          <line x1="120" y1="88" x2="160" y2="88" stroke="#4fd1c5" stroke-width="2" stroke-linecap="round"/>
+          <line x1="220" y1="88" x2="220" y2="140" stroke="#4fd1c5" stroke-width="2" stroke-linecap="round"/>
+          <line x1="222" y1="140" x2="222" y2="140" stroke="#4fd1c5" stroke-width="2" />
+          <line x1="202" y1="88" x2="202" y2="140" stroke="#4fd1c5" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          <!-- labels -->
+          <text x="220" y="110" fill="#94a3b8" font-size="12" font-family="sans-serif" text-anchor="middle">LAN</text>
+        </svg>
+      </div>
+    </main>
+
+    <section id="setup" class="section">
+      <h2>Желіні орнату — қажетті заттар және қадамдар</h2>
+      <ul>
+        <li>Маршрутизатор (router) немесе свитч (switch)</li>
+        <li>Ethernet кабельдері (Cat5e/6), қажет болса Wi‑Fi</li>
+        <li>DHCP сервері (әдетте маршрутизаторда) немесе статикалық IP</li>
+        <li>Брандмауэр және қауіпсіздік конфигурациясы</li>
+      </ul>
+
+      <h3>Бастапқы қадамдар (жылдам)</h3>
+      <ol>
+        <li>Маршрутизаторды және свитчті физикалық қосыңыз.</li>
+        <li>Маршрутизатордың веб-интерфейсіне кіріңіз (әдетте <code>192.168.1.1</code> немесе <code>192.168.0.1</code>).</li>
+        <li>DHCP диапазонын орнатыңыз (мысалы <code>192.168.1.100-192.168.1.200</code>).</li>
+        <li>Маңызды құрылғыларға статикалық IP тағайындаңыз (сервер, принтер).</li>
+      </ol>
+
+      <h3>Linux мысалы — статикалық IP (оқулық үшін)</h3>
+      <pre class="code">
+# eth0 интерфейске статикалық IP беру (қысқаша)
+sudo ip addr flush dev eth0
+sudo ip addr add 192.168.1.10/24 dev eth0
+sudo ip route add default via 192.168.1.1
+# DNS: /etc/resolv.conf-қа nameserver 8.8.8.8 қосыңыз
+      </pre>
+    </section>
+
+    <section id="ip" class="section">
+      <h2>IP-адрестеу — негізгі түсініктер</h2>
+      <p>IPv4 адрес төрт октеттен тұрады: <code>192.168.1.10</code>. <code>/24</code> — бұл <code>255.255.255.0</code> маскасы.</p>
+      <ul>
+        <li><strong>Шлюз</strong> (gateway): әдетте маршрутизатор — мысалы <code>192.168.1.1</code>.</li>
+        <li><strong>DHCP</strong> — автоматты IP тағайындау.</li>
+        <li><strong>Статикалық</strong> — сервер/принтер үшін пайдалы.</li>
+      </ul>
+
+      <h3>Жаттығу мысалы</h3>
+      <p>Желі: <code>192.168.10.0/24</code></p>
+      <ul>
+        <li>Шлюз: <code>192.168.10.1</code></li>
+        <li>DHCP диапазоны: <code>192.168.10.100–192.168.10.200</code></li>
+        <li>Статикалық: <code>192.168.10.10</code></li>
+      </ul>
+    </section>
+
+    <section id="sniff" class="section">
+      <h2>Трафик талдау — Wireshark & tcpdump (негізгі)</h2>
+      <p>Снифферлер желінің жұмысын тексеруге, қателер табуға және протоколдарды үйренуге арналған. Қайта ескерту: тек рұқсат етілген желілерде қолданыңыз.</p>
+
+      <h3>tcpdump мысалдары</h3>
+      <pre class="code">
+# Барлығын ұстап файлға жазу:
+sudo tcpdump -i eth0 -w capture.pcap
+
+# Белгілі IP бойынша:
+sudo tcpdump -i eth0 host 192.168.1.10 -w host_capture.pcap
+
+# Тек HTTP (порт 80):
+sudo tcpdump -i eth0 tcp port 80
+      </pre>
+
+      <h3>Wireshark-тегі пайдалы фильтрлер</h3>
+      <ul>
+        <li><code>ip.addr == 192.168.1.10</code></li>
+        <li><code>http</code></li>
+        <li><code>tcp.port == 22</code> (SSH)</li>
+      </ul>
+
+      <div class="warning"><strong>Ескерту:</strong> пакеттерде құпия ақпарат болуы мүмкін — заңсыз мақсатта қолданбаңыз.</div>
+
+      <h3>Оқу мысалы — кішкентай журнал</h3>
+      <pre class="code">
+Time        Src IP         Dst IP         Proto  Info
+10:01:12    192.168.1.10   8.8.8.8        DNS    Standard query A www.example.com
+10:01:12    192.168.1.10   93.184.216.34  TCP    443 → 52344 [PSH, ACK]
+10:01:13    192.168.1.11   192.168.1.10   ICMP   Echo (ping) request
+      </pre>
+    </section>
+
+    <section id="gallery" class="section">
+      <h2>Галерея — фотолар (плейсхолдер SVG)</h2>
+      <p>Төмендегі суреттерді өз фотоларыңызбен ауыстырыңыз. Фигураға бассаңыз — үлкенірек ашылады.</p>
+      <div class="gallery-grid">
+        <figure class="thumb" data-title="Маршрутизатор орнатуы">
+          <!-- SVG плейсхолдер -->
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Маршрутизатор">
+            <rect width="100%" height="100%" rx="10" fill="#071426"/>
+            <g transform="translate(20,20)">
+              <rect x="0" y="0" width="260" height="60" rx="8" fill="#071a2a" stroke="#4fd1c5" stroke-width="2"/>
+              <text x="130" y="38" fill="#bff3ea" font-size="16" font-family="sans-serif" text-anchor="middle">Router / Setup</text>
+            </g>
+          </svg>
+          <figcaption>Маршрутизатор орнатуы</figcaption>
+        </figure>
+
+        <figure class="thumb" data-title="Кабельдік қосылым">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" role="img">
+            <rect width="100%" height="100%" rx="10" fill="#071426"/>
+            <g transform="translate(18,20)">
+              <rect x="0" y="10" width="40" height="12" rx="4" fill="#0b2b3a"/>
+              <rect x="60" y="10" width="40" height="12" rx="4" fill="#0b2b3a"/>
+              <line x1="40" y1="16" x2="60" y2="16" stroke="#4fd1c5" stroke-width="4" stroke-linecap="round"/>
+              <text x="150" y="80" fill="#9be7da" font-size="14" font-family="sans-serif" text-anchor="middle">Ethernet cable</text>
+            </g>
+          </svg>
+          <figcaption>Кабельдік қосылым</figcaption>
+        </figure>
+
+        <figure class="thumb" data-title="Wireshark скриншоты (үлгі)">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" role="img">
+            <rect width="100%" height="100%" rx="10" fill="#071426"/>
+            <g transform="translate(10,18)">
+              <rect x="0" y="0" width="280" height="40" rx="6" fill="#072036"/>
+              <text x="140" y="26" fill="#bfeee6" font-size="13" font-family="sans-serif" text-anchor="middle">Wireshark — packet list</text>
+              <rect x="0" y="56" width="280" height="18" fill="#051822"/>
+              <rect x="0" y="78" width="280" height="18" fill="#032028"/>
+            </g>
+          </svg>
+          <figcaption>Wireshark скрин</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2025 Желілік оқулық — Білім беру мақсатында. Снифферлерді тек рұқсатпен қолданыңыз.</p>
+    
+<!-- Байланыс бөлімі -->
+<section id="contact" class="section">
+  <h2>Байланыс</h2>
+  <p>Сұрақтарың немесе пікірлерің болса, төмендегі форма арқылы жаза аласың:</p>
+
+  <form>
+    <label for="name">Атың:</label>
+    <input type="text" id="name" name="name" placeholder="Атыңды енгіз" required>
+
+    <label for="email">Электрондық пошта:</label>
+    <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+
+    <label for="message">Хабарлама:</label>
+    <textarea id="message" name="message" rows="4" placeholder="Хабарламаңды жаз..." required></textarea>
+
+    <button type="submit" class="btn">Жіберу</button>
+  </form>
+</section>
+
+    </footer>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" aria-hidden="true">
+    <button id="lb-close" class="lb-close" aria-label="Жабу">×</button>
+    <div id="lb-container"></div>
+    <div id="lb-caption" style="color:var(--text);font-size:14px"></div>
+  </div>
+
+  <script>
+    // Бір файлдық интерактив: навигация, галерея лайтбокс
+    (function(){
+      // Simple nav active toggle on click and scroll
+      const navLinks = document.querySelectorAll('nav a');
+      navLinks.forEach(a => {
+        a.addEventListener('click', () => {
+          navLinks.forEach(x=>x.classList.remove('active'));
+          a.classList.add('active');
+        });
+      });
+
+      // Lightbox for SVG thumbnails
+      const thumbs = document.querySelectorAll('figure.thumb');
+      const lightbox = document.getElementById('lightbox');
+      const lbContainer = document.getElementById('lb-container');
+      const lbCaption = document.getElementById('lb-caption');
+      const lbClose = document.getElementById('lb-close');
+
+      thumbs.forEach(fig => {
+        fig.addEventListener('click', () => {
+          // clone inner svg
+          const svg = fig.querySelector('svg');
+          lbContainer.innerHTML = '';
+          if (svg) {
+            // clone node so original stays
+            const clone = svg.cloneNode(true);
+            // enlarge viewBox by wrapping in a div and scaling via CSS (SVG will scale automatically)
+            clone.setAttribute('width','720');
+            clone.setAttribute('height','420');
+            lbContainer.appendChild(clone);
+          }
+          const caption = fig.getAttribute('data-title') || (fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '');
+          lbCaption.textContent = caption;
+          lightbox.style.display = 'flex';
+          lightbox.setAttribute('aria-hidden','false');
+        });
+      });
+
+      lbClose.addEventListener('click', closeLB);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLB();
+      });
+      function closeLB(){
+        lightbox.style.display = 'none';
+        lightbox.setAttribute('aria-hidden','true');
+        lbContainer.innerHTML = '';
+        lbCaption.textContent = '';
+      }
+
+      // Keyboard ESC to close
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.style.display === 'flex') closeLB();
+      });
+
+      // Smooth scroll for in-page anchors
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', function(ev){
+          const id = this.getAttribute('href');
+          if (id.length > 1) {
+            ev.preventDefault();
+            const el = document.querySelector(id);
+            if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
